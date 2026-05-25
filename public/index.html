@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>化学滴定实验模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧪 化学滴定实验模拟</h1>
+            <p class="subtitle">
+                酸碱中和滴定 - 盐酸 vs 氢氧化钠
+                &nbsp;|&nbsp;
+                <a href="test-report.html" style="color: white; text-decoration: underline;">📊 查看测试报告</a>
+            </p>
+        </header>
+
+        <div class="main-content">
+            <div class="experiment-area">
+                <div class="burette-container">
+                    <div class="burette">
+                        <div class="burette-scale">
+                            <span class="scale-mark" style="top: 0%;">0</span>
+                            <span class="scale-mark" style="top: 10%;">5</span>
+                            <span class="scale-mark" style="top: 20%;">10</span>
+                            <span class="scale-mark" style="top: 30%;">15</span>
+                            <span class="scale-mark" style="top: 40%;">20</span>
+                            <span class="scale-mark" style="top: 50%;">25</span>
+                            <span class="scale-mark" style="top: 60%;">30</span>
+                            <span class="scale-mark" style="top: 70%;">35</span>
+                            <span class="scale-mark" style="top: 80%;">40</span>
+                            <span class="scale-mark" style="top: 90%;">45</span>
+                            <span class="scale-mark" style="top: 100%;">50</span>
+                        </div>
+                        <div class="burette-liquid" id="buretteLiquid"></div>
+                        <div class="burette-tip"></div>
+                    </div>
+                    <div class="drops-container" id="dropsContainer"></div>
+                </div>
+
+                <div class="flask-container">
+                    <div class="flask">
+                        <div class="flask-liquid" id="flaskLiquid">
+                            <div class="liquid-surface"></div>
+                        </div>
+                    </div>
+                    <div class="magnetic-stirrer"></div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="info-display">
+                    <div class="info-item">
+                        <span class="label">当前 pH:</span>
+                        <span class="value" id="currentPH">1.00</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">已滴加:</span>
+                        <span class="value" id="volumeUsed">0.00</span>
+                        <span class="unit">mL</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="label">指示剂:</span>
+                        <span class="indicator-color" id="indicatorColor">酸性</span>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <div class="speed-control">
+                        <label>滴加速度控制</label>
+                        <div class="speed-buttons">
+                            <button class="speed-btn" data-speed="0">停止</button>
+                            <button class="speed-btn" data-speed="1">慢速</button>
+                            <button class="speed-btn active" data-speed="2">中速</button>
+                            <button class="speed-btn" data-speed="3">快速</button>
+                        </div>
+                    </div>
+                    
+                    <button class="action-btn stop-btn" id="stopBtn">🎯 确定终点</button>
+                    <button class="action-btn reset-btn" id="resetBtn">🔄 重新开始</button>
+                </div>
+
+                <div class="instructions">
+                    <h3>📋 实验说明</h3>
+                    <ul>
+                        <li>锥形瓶中装有 25mL 0.1mol/L 盐酸溶液</li>
+                        <li>滴定管中装有 0.1mol/L NaOH 溶液</li>
+                        <li>使用酚酞作为指示剂（酸性无色，碱性粉红色）</li>
+                        <li>理论终点：pH = 7.00，体积 = 25.00 mL</li>
+                        <li>在溶液刚好变色时关闭旋塞！</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="ph-chart-container">
+            <canvas id="phChart"></canvas>
+        </div>
+
+        <div class="records-section">
+            <h2>🏆 实验记录</h2>
+            <div class="record-form" id="recordForm" style="display: none;">
+                <input type="text" id="playerName" placeholder="输入你的名字" maxlength="20">
+                <button class="action-btn" id="saveRecordBtn">保存记录</button>
+            </div>
+            <div class="records-table">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>排名</th>
+                            <th>玩家</th>
+                            <th>最终pH</th>
+                            <th>滴加体积(mL)</th>
+                            <th>误差(%)</th>
+                            <th>得分</th>
+                            <th>模式</th>
+                            <th>时间</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recordsBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="resultModal">
+        <div class="modal-content">
+            <h2 id="resultTitle">滴定完成！</h2>
+            <div class="result-stats">
+                <div class="stat-item">
+                    <span class="stat-label">最终 pH 值</span>
+                    <span class="stat-value" id="resultPH">--</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">滴加体积</span>
+                    <span class="stat-value" id="resultVolume">--</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">终点误差</span>
+                    <span class="stat-value" id="resultError">--</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">得分</span>
+                    <span class="stat-value score-value" id="resultScore">--</span>
+                </div>
+            </div>
+            <div class="result-details" id="resultDetails"></div>
+            <div class="result-feedback" id="resultFeedback"></div>
+            <button class="action-btn" id="closeModalBtn">继续</button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="titration-calculator.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
